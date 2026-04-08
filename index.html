@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Integris Comply — Product Idea Board</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #f5f6fa;
+      --surface: #ffffff;
+      --surface2: #f0f2f7;
+      --border: rgba(0,0,0,0.10);
+      --border2: rgba(0,0,0,0.18);
+      --text: #1a1a2e;
+      --text2: #5a5f7a;
+      --text3: #8a8fa8;
+      --blue: #2563a8;
+      --blue-light: #e6f1fb;
+      --blue-mid: #b5d4f4;
+      --navy: #1a2d5a;
+      --green-bg: #eaf3de;
+      --green-border: #c0dd97;
+      --green-text: #3b6d11;
+      --red: #e24b4a;
+      --radius: 8px;
+      --radius-lg: 12px;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      font-size: 15px;
+      line-height: 1.6;
+    }
+    .topbar {
+      background: var(--navy);
+      padding: 0 2rem;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .topbar-logo {
+      width: 32px; height: 32px;
+      background: #2563a8;
+      border-radius: 7px;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; color: #fff; font-size: 15px;
+    }
+    .topbar-brand { color: #fff; font-size: 17px; font-weight: 500; }
+    .topbar-brand em { color: #7bb8f0; font-style: normal; }
+    .topbar-sub { color: rgba(255,255,255,0.45); font-size: 13px; margin-left: 4px; }
+    .container { max-width: 960px; margin: 0 auto; padding: 2rem 1.5rem; }
+    .nav-tabs {
+      display: flex; gap: 4px;
+      background: var(--surface); border: 0.5px solid var(--border);
+      border-radius: var(--radius); padding: 3px;
+      margin-bottom: 1.5rem;
+      width: fit-content;
+    }
+    .nav-tab {
+      padding: 7px 20px; font-size: 13px;
+      border: none; background: transparent;
+      border-radius: 6px; cursor: pointer;
+      color: var(--text2); font-weight: 400;
+      transition: all 0.15s; font-family: inherit;
+    }
+    .nav-tab.active {
+      background: var(--navy); color: #fff; font-weight: 500;
+    }
+    .badge {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 18px; height: 18px;
+      background: var(--blue); color: #fff;
+      border-radius: 9px; font-size: 11px; font-weight: 600;
+      margin-left: 6px; padding: 0 5px;
+    }
+    .page { display: none; }
+    .page.active { display: block; }
+    .section-card {
+      background: var(--surface); border: 0.5px solid var(--border);
+      border-radius: var(--radius-lg); padding: 1.25rem 1.5rem;
+      margin-bottom: 1rem;
+    }
+    .section-label {
+      font-size: 11px; font-weight: 600; color: var(--text3);
+      text-transform: uppercase; letter-spacing: 0.07em;
+      margin-bottom: 1rem;
+    }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+    .form-row.full { grid-template-columns: 1fr; }
+    .form-group { display: flex; flex-direction: column; gap: 5px; }
+    label { font-size: 13px; color: var(--text2); font-weight: 400; }
+    label .req { color: var(--red); margin-left: 2px; }
+    input, select, textarea {
+      font-family: inherit; font-size: 14px;
+      padding: 9px 11px;
+      border: 0.5px solid var(--border2);
+      border-radius: var(--radius);
+      background: var(--surface); color: var(--text);
+      outline: none; width: 100%;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(37,99,168,0.12);
+    }
+    input[readonly] {
+      background: var(--surface2); color: var(--text2); cursor: default;
+    }
+    textarea { resize: vertical; min-height: 80px; line-height: 1.55; }
+    .idea-num-box {
+      font-family: 'Courier New', monospace;
+      font-size: 22px; font-weight: 700; color: var(--blue);
+      letter-spacing: 0.1em;
+      padding: 12px 18px;
+      background: var(--blue-light);
+      border: 0.5px solid var(--blue-mid);
+      border-radius: var(--radius);
+      display: inline-block;
+    }
+    .idea-num-hint { font-size: 12px; color: var(--text3); margin-top: 6px; }
+    .submit-btn {
+      width: 100%; padding: 12px;
+      background: var(--navy); color: #fff;
+      border: none; border-radius: var(--radius);
+      font-size: 15px; font-weight: 500;
+      cursor: pointer; transition: background 0.15s;
+      font-family: inherit; margin-top: 4px;
+    }
+    .submit-btn:hover { background: var(--blue); }
+    .submit-btn:active { transform: scale(0.99); }
+    .success-banner {
+      background: var(--green-bg); border: 0.5px solid var(--green-border);
+      border-radius: var(--radius); padding: 12px 16px;
+      font-size: 14px; color: var(--green-text);
+      margin-bottom: 1rem; display: none;
+    }
+    .filter-bar {
+      display: flex; gap: 10px; align-items: center;
+      margin-bottom: 1.25rem; flex-wrap: wrap;
+    }
+    .filter-bar label { font-size: 13px; color: var(--text2); white-space: nowrap; }
+    .filter-bar select { width: auto; min-width: 180px; font-size: 13px; padding: 6px 10px; }
+    .ideas-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 14px;
+    }
+    .idea-card {
+      background: var(--surface); border: 0.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1rem 1.1rem;
+      cursor: pointer;
+      transition: border-color 0.15s, transform 0.1s, box-shadow 0.15s;
+      position: relative; overflow: hidden;
+    }
+    .idea-card::before {
+      content: ''; position: absolute;
+      top: 0; left: 0; right: 0; height: 3px;
+      background: var(--navy);
+      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    }
+    .idea-card:hover {
+      border-color: var(--blue);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 16px rgba(37,99,168,0.10);
+    }
+    .card-num {
+      font-family: 'Courier New', monospace;
+      font-size: 11px; color: var(--blue);
+      background: var(--blue-light);
+      padding: 3px 7px; border-radius: 4px;
+      display: inline-block; margin-bottom: 8px;
+      border: 0.5px solid var(--blue-mid);
+      letter-spacing: 0.04em;
+    }
+    .card-summary {
+      font-size: 14px; font-weight: 500; color: var(--text);
+      margin-bottom: 10px; line-height: 1.45;
+    }
+    .card-meta { display: flex; flex-direction: column; gap: 4px; }
+    .card-meta-row { display: flex; gap: 6px; align-items: flex-start; }
+    .meta-lbl { font-size: 11px; color: var(--text3); min-width: 52px; padding-top: 1px; }
+    .meta-val { font-size: 12px; color: var(--text); line-height: 1.4; }
+    .stage-tag {
+      display: inline-block; font-size: 11px;
+      padding: 2px 7px; border-radius: 4px;
+      background: var(--surface2); color: var(--text2);
+      border: 0.5px solid var(--border);
+    }
+    .empty-state {
+      grid-column: 1 / -1; text-align: center;
+      padding: 4rem 1rem; color: var(--text3);
+    }
+    .empty-state .icon { font-size: 36px; opacity: 0.35; margin-bottom: 12px; }
+    .empty-state .title { font-size: 16px; font-weight: 500; color: var(--text2); margin-bottom: 4px; }
+    .modal-overlay {
+      position: fixed; inset: 0;
+      background: rgba(20,30,60,0.50);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 200; padding: 1.5rem;
+      opacity: 0; pointer-events: none; transition: opacity 0.18s;
+    }
+    .modal-overlay.open { opacity: 1; pointer-events: all; }
+    .modal {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      border: 0.5px solid var(--border);
+      padding: 1.5rem;
+      max-width: 540px; width: 100%;
+      max-height: 85vh; overflow-y: auto;
+      transform: translateY(10px); transition: transform 0.18s;
+    }
+    .modal-overlay.open .modal { transform: translateY(0); }
+    .modal-head { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 1rem; }
+    .modal-close {
+      background: none; border: none;
+      font-size: 20px; color: var(--text3); cursor: pointer;
+      padding: 0; line-height: 1; margin-left: 8px;
+    }
+    .modal-close:hover { color: var(--text); }
+    .modal-summary { font-size: 16px; font-weight: 500; color: var(--text); margin-top: 6px; line-height: 1.45; }
+    .divider { height: 0.5px; background: var(--border); margin: 1rem 0; }
+    .mfield { margin-bottom: 12px; }
+    .mfield-lbl { font-size: 12px; color: var(--text3); margin-bottom: 3px; font-weight: 400; }
+    .mfield-val { font-size: 14px; color: var(--text); line-height: 1.5; }
+    .na { color: var(--text3); font-style: italic; }
+    footer {
+      text-align: center; padding: 2rem 1rem;
+      font-size: 12px; color: var(--text3);
+      border-top: 0.5px solid var(--border); margin-top: 2rem;
+    }
+    @media (max-width: 560px) {
+      .form-row { grid-template-columns: 1fr; }
+      .ideas-grid { grid-template-columns: 1fr; }
+      .container { padding: 1.25rem 1rem; }
+      .topbar { padding: 0 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-logo">I</div>
+  <div>
+    <span class="topbar-brand"><em>Integris</em>Comply</span>
+    <span class="topbar-sub">Product idea board</span>
+  </div>
+</div>
+
+<div class="container">
+  <div id="success-banner" class="success-banner">
+    Idea submitted! Your idea number is <strong id="success-num"></strong>.
+  </div>
+
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showPage('submit')">Submit an idea</button>
+    <button class="nav-tab" onclick="showPage('board')" id="board-tab">
+      Idea board <span class="badge" id="count-badge">0</span>
+    </button>
+  </div>
+
+  <!-- SUBMIT PAGE -->
+  <div id="page-submit" class="page active">
+
+    <div class="section-card">
+      <div class="section-label">Idea number</div>
+      <div class="idea-num-box" id="num-preview">—</div>
+      <div class="idea-num-hint">Auto-generated from today's date + daily submission sequence</div>
+    </div>
+
+    <div class="section-card">
+      <div class="section-label">Author</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Your name <span class="req">*</span></label>
+          <input type="text" id="f-author" placeholder="e.g. Tom Greco" />
+        </div>
+        <div class="form-group">
+          <label>Your role</label>
+          <input type="text" id="f-role" placeholder="e.g. CEO" />
+        </div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <div class="section-label">Idea details</div>
+      <div class="form-row full">
+        <div class="form-group">
+          <label>Idea summary (1–2 sentences) <span class="req">*</span></label>
+          <textarea id="f-summary" rows="3" placeholder="Describe the feature or improvement clearly in 1–2 sentences…"></textarea>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Date of idea <span class="req">*</span></label>
+          <input type="date" id="f-date" />
+        </div>
+        <div class="form-group">
+          <label>Integris process stage <span class="req">*</span></label>
+          <select id="f-stage">
+            <option value="">— Select stage —</option>
+            <option>1 · Sales onboards client</option>
+            <option>2 · Client uploads intent documents</option>
+            <option>3 · Integris reads &amp; auto-generates monitoring catalogue</option>
+            <option>4 · Client connects execution data</option>
+            <option>5 · Compliance check runs</option>
+            <option>6 · Review, remediate &amp; repeat</option>
+            <option>Customer Billing</option>
+            <option>Multiple stages</option>
+            <option>Platform / infrastructure</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <div class="section-label">Supporting context (optional)</div>
+      <div class="form-row full">
+        <div class="form-group">
+          <label>Additional notes or context</label>
+          <textarea id="f-notes" rows="3" placeholder="Any background, inspiration, or relevant reference…"></textarea>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Priority estimate</label>
+          <select id="f-priority">
+            <option value="">— Select —</option>
+            <option>High — critical for clients</option>
+            <option>Medium — meaningful improvement</option>
+            <option>Low — nice to have</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Effort estimate</label>
+          <select id="f-effort">
+            <option value="">— Select —</option>
+            <option>Small — hours / days</option>
+            <option>Medium — weeks</option>
+            <option>Large — months</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <button class="submit-btn" onclick="submitIdea()">Submit idea to roadmap</button>
+  </div>
+
+  <!-- BOARD PAGE -->
+  <div id="page-board" class="page">
+    <div class="filter-bar">
+      <label for="filter-stage">Filter by stage:</label>
+      <select id="filter-stage" onchange="renderBoard()">
+        <option value="">All stages</option>
+        <option>1 · Sales onboards client</option>
+        <option>2 · Client uploads intent documents</option>
+        <option>3 · Integris reads &amp; auto-generates monitoring catalogue</option>
+        <option>4 · Client connects execution data</option>
+        <option>5 · Compliance check runs</option>
+        <option>6 · Review, remediate &amp; repeat</option>
+        <option>Customer Billing</option>
+        <option>Multiple stages</option>
+        <option>Platform / infrastructure</option>
+      </select>
+    </div>
+    <div class="ideas-grid" id="ideas-grid"></div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal-overlay" onclick="maybeCloseModal(event)">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <div class="card-num" id="m-num"></div>
+        <div class="modal-summary" id="m-summary"></div>
+      </div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="divider"></div>
+    <div class="mfield"><div class="mfield-lbl">Author</div><div class="mfield-val" id="m-author"></div></div>
+    <div class="mfield"><div class="mfield-lbl">Role</div><div class="mfield-val" id="m-role"></div></div>
+    <div class="mfield"><div class="mfield-lbl">Date of idea</div><div class="mfield-val" id="m-date"></div></div>
+    <div class="mfield"><div class="mfield-lbl">Process stage</div><div class="mfield-val" id="m-stage"></div></div>
+    <div class="mfield"><div class="mfield-lbl">Priority</div><div class="mfield-val" id="m-priority"></div></div>
+    <div class="mfield"><div class="mfield-lbl">Effort</div><div class="mfield-val" id="m-effort"></div></div>
+    <div class="mfield"><div class="mfield-lbl">Notes</div><div class="mfield-val" id="m-notes"></div></div>
+  </div>
+</div>
+
+<footer>© 2025 Integris Solutions · Know More. Sleep Better.</footer>
+
+<script>
+  let ideas = [];
+  const dayCounts = {};
+
+  function pad2(n) { return String(n).padStart(2,'0'); }
+
+  function getTodayKey() {
+    const d = new Date();
+    return pad2(d.getMonth()+1) + pad2(d.getDate()) + d.getFullYear();
+  }
+
+  function peekNum() {
+    const k = getTodayKey();
+    const next = (dayCounts[k] || 0) + 1;
+    return k + String(next).padStart(3,'0');
+  }
+
+  function genNum() {
+    const k = getTodayKey();
+    dayCounts[k] = (dayCounts[k] || 0) + 1;
+    return k + String(dayCounts[k]).padStart(3,'0');
+  }
+
+  function esc(s) {
+    return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  function v(id) { return (document.getElementById(id).value||'').trim(); }
+  function na(val) { return val || null; }
+
+  function showPage(name) {
+    document.getElementById('page-submit').classList.toggle('active', name==='submit');
+    document.getElementById('page-board').classList.toggle('active', name==='board');
+    document.querySelectorAll('.nav-tab').forEach((t,i) => {
+      t.classList.toggle('active', (i===0&&name==='submit')||(i===1&&name==='board'));
+    });
+    if (name === 'board') renderBoard();
+  }
+
+  function submitIdea() {
+    const summary = v('f-summary'), date = v('f-date'), stage = v('f-stage'), author = v('f-author');
+    if (!summary || !date || !stage || !author) {
+      alert('Please fill in all required fields: name, idea summary, date, and process stage.');
+      return;
+    }
+    const num = genNum();
+    ideas.unshift({
+      num, summary, date, stage, author,
+      role: na(v('f-role')),
+      notes: na(v('f-notes')),
+      priority: na(v('f-priority')),
+      effort: na(v('f-effort')),
+    });
+    document.getElementById('success-num').textContent = num;
+    const banner = document.getElementById('success-banner');
+    banner.style.display = 'block';
+    setTimeout(() => { banner.style.display = 'none'; }, 5000);
+    ['f-summary','f-date','f-stage','f-author','f-role','f-notes','f-priority','f-effort'].forEach(id => {
+      const el = document.getElementById(id);
+      el.tagName === 'SELECT' ? (el.selectedIndex = 0) : (el.value = '');
+    });
+    document.getElementById('f-date').value = new Date().toISOString().split('T')[0];
+    document.getElementById('count-badge').textContent = ideas.length;
+    document.getElementById('num-preview').textContent = peekNum();
+    showPage('board');
+  }
+
+  function renderBoard() {
+    const grid = document.getElementById('ideas-grid');
+    const fs = document.getElementById('filter-stage').value;
+    const list = fs ? ideas.filter(i => i.stage === fs) : ideas;
+    if (!list.length) {
+      grid.innerHTML = `<div class="empty-state"><div class="icon">💡</div><div class="title">No ideas yet</div><div>Submit the first feature idea using the form</div></div>`;
+      return;
+    }
+    grid.innerHTML = list.map(idea => `
+      <div class="idea-card" onclick="openModal('${esc(idea.num)}')">
+        <div class="card-num">${esc(idea.num)}</div>
+        <div class="card-summary">${esc(idea.summary)}</div>
+        <div class="card-meta">
+          <div class="card-meta-row"><span class="meta-lbl">Author</span><span class="meta-val">${esc(idea.author)}${idea.role?' · '+esc(idea.role):''}</span></div>
+          <div class="card-meta-row"><span class="meta-lbl">Date</span><span class="meta-val">${esc(idea.date)}</span></div>
+          <div class="card-meta-row"><span class="meta-lbl">Stage</span><span class="meta-val"><span class="stage-tag">${esc(idea.stage)}</span></span></div>
+          ${idea.priority?`<div class="card-meta-row"><span class="meta-lbl">Priority</span><span class="meta-val">${esc(idea.priority)}</span></div>`:''}
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function openModal(num) {
+    const idea = ideas.find(i => i.num === num);
+    if (!idea) return;
+    const nv = (v, fallback) => v ? `<span>${esc(v)}</span>` : `<span class="na">${fallback||'N/A'}</span>`;
+    document.getElementById('m-num').textContent = idea.num;
+    document.getElementById('m-summary').textContent = idea.summary;
+    document.getElementById('m-author').innerHTML = nv(idea.author);
+    document.getElementById('m-role').innerHTML = nv(idea.role, 'N/A — edit later');
+    document.getElementById('m-date').textContent = idea.date;
+    document.getElementById('m-stage').textContent = idea.stage;
+    document.getElementById('m-priority').innerHTML = nv(idea.priority);
+    document.getElementById('m-effort').innerHTML = nv(idea.effort);
+    document.getElementById('m-notes').innerHTML = nv(idea.notes, 'N/A — edit later');
+    document.getElementById('modal-overlay').classList.add('open');
+  }
+
+  function closeModal() { document.getElementById('modal-overlay').classList.remove('open'); }
+  function maybeCloseModal(e) { if (e.target === document.getElementById('modal-overlay')) closeModal(); }
+
+  // Pre-load whiteboard ideas
+  const wb = [
+    { num:'03202026001', summary:"Allow clients to upload their own procedure documents in chunks so large or complex procedures can be submitted in modular sections rather than as a single file.", date:"2026-03-20", stage:"2 · Client uploads intent documents", author:"William Still", role:"Legal & Compliance", notes:"Client can chunk their own procedure. Whiteboard item 1.", priority:"High — critical for clients", effort:"Medium — weeks" },
+    { num:'03202026002', summary:"Automatically assess whether a company's internal procedure documentation aligns with applicable regulatory requirements and flag gaps before monitoring begins.", date:"2026-03-20", stage:"3 · Integris reads & auto-generates monitoring catalogue", author:"William Still", role:"Legal & Compliance", notes:"Does company procedure align with regulations? Whiteboard item 2.", priority:"High — critical for clients", effort:"Large — months" },
+    { num:'03202026003', summary:"Build both an agentic (autonomous, multi-step) and non-agentic (single-step, prompted) compliance skill capability so Integris can support different levels of automation based on client preference.", date:"2026-03-20", stage:"5 · Compliance check runs", author:"William Still", role:"Legal & Compliance", notes:"Create agentic / non-agentic skill. Whiteboard item 3.", priority:"High — critical for clients", effort:"Large — months" }
+  ];
+  ideas = [...wb];
+
+  document.getElementById('count-badge').textContent = ideas.length;
+  document.getElementById('f-date').value = new Date().toISOString().split('T')[0];
+  document.getElementById('num-preview').textContent = peekNum();
+</script>
+</body>
+</html>
